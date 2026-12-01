@@ -41,7 +41,7 @@ Contains the following scripts:
 - `alignment`: aligns reads to heterochromatin assembly
 - `kmer filtering`: filters reads with 21-mers
 - `peak calling`: calls peaks with SEACR
-      - outputs are in `Peaks/`: IND_CID_rep{1,2,3}_SEACR.bed`, `IND_V5_rep{1,2,3}_SEACR.bed` (CID = CENP-A)
+  - Outputs in `Peaks/`: `IND_CID_rep{1,2,3}_SEACR.bed`, `IND_V5_rep{1,2,3}_SEACR.bed`
 - `processing`: process and sort samples
 - `quality control`: generates fastqc file
 - `sorting`: generate coverage and bigWig
