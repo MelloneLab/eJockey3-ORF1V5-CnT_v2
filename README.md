@@ -41,15 +41,16 @@ Contains the following scripts:
 - `alignment`: aligns reads to heterochromatin assembly
 - `kmer filtering`: filters reads with 21-mers
 - `peak calling`: calls peaks with SEACR
+      - outputs are in `Peaks/`: IND_CID_rep{1,2,3}_SEACR.bed`, `IND_V5_rep{1,2,3}_SEACR.bed` (CID = CENP-A)
 - `processing`: process and sort samples
 - `quality control`: generates fastqc file
 - `sorting`: generate coverage and bigWig
 - `trimming`: trims reads with TrimGalore
 
-## Peak calling
-`Reproducible_Peaks/call_peaks_SEACR.sh` converts each 21-mer-filtered bigwig to a bedGraph using `bigwig_to_bedgraph.py` and calls peaks with SEACR 1.3 in stringent mode with a threshold of 0.01 (top 1% of peaks). Also builds the reproducible CENP-A peaks: built from bp covered by CENP-A peaks in at least two replicates.
+## Reproducible peaks
+`Reproducible_Peaks/reproducible_peaks.sh` builds the reproducible CENP-A peaks from bp covered by CENP-A peaks in at least two replicates.
 Outputs are in `Peaks/`:
-`IND_CID_rep{1,2,3}_SEACR.bed`, `IND_V5_rep{1,2,3}_SEACR.bed` (CID = CENP-A), `CID_consensus_2of3.bed`.
+`CID_consensus_2of3.bed`.
 
 ## Binned signal
 `Binned_Signal/make_bins500.py`
