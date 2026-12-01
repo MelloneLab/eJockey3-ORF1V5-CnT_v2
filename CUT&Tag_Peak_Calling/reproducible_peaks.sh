@@ -1,6 +1,6 @@
 #!/bin/bash
 ###############################################################################
-# SEACR peak calling on 21-mer-filtered CUT&Tag tracks and reproducible CENP-A peaks
+# Creates bed file of reproducible CENP-A peaks
 #
 # Input:  Peaks/IND_CID_rep{1,2,3}_SEACR.bed (Fig. 7A-C)
 # Output: Peaks/CID_consensus_2of3.bed (reproducible CENP-A peaks; Fig. 7C)
