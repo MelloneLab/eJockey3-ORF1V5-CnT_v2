@@ -19,7 +19,7 @@ Reference/                        assembly contig sizes, unique-21-mer intervals
 Mapping_Processing/               qc, trimming, processing, mapping, sorting raw reads, peak calling
 BigWigs/                          21-mer-filtered CUT&Tag coverage tracks (see BigWigs/README.md)
 Reproducible_Peaks/.              Calls reproducible CENP-A peaks
-Peaks/                            SEACR peaks per replicate and reproducible CENP-A peaks
+Peaks/                            location for SEACR peak files (not included; see Peaks/README.md)
 Binned_Signal/                    signal summed in 500-bp bins (input for Fig. 7D and Fig. S7)
 Fig7A_Centromere_Tracks/          Fig. 7A
 Fig7B-C_Peak_Shuffling/           Fig. 7B and 7C
@@ -41,7 +41,7 @@ Contains the following scripts:
 - `alignment`: aligns reads to heterochromatin assembly
 - `kmer filtering`: filters reads with 21-mers
 - `peak calling`: calls peaks with SEACR
-  - Outputs in `Peaks/`: `IND_CID_rep{1,2,3}_SEACR.bed`, `IND_V5_rep{1,2,3}_SEACR.bed`
+  - Outputs in `Peaks/`: `CENPA_PEAKS_rep{1,2,3}.bed`, `ORF1_PEAKS_rep{1,2,3}.bed`
 - `processing`: process and sort samples
 - `quality control`: generates fastqc file
 - `sorting`: generate coverage and bigWig
@@ -50,11 +50,11 @@ Contains the following scripts:
 ## Reproducible peaks
 `Reproducible_Peaks/reproducible_peaks.sh` builds the reproducible CENP-A peaks from bp covered by CENP-A peaks in at least two replicates.
 Outputs are in `Peaks/`:
-`CID_consensus_2of3.bed`.
+`CENPA_REPRODUCIBLE_PEAKS.bed`.
 
 ## Binned signal
 `Binned_Signal/make_bins500.py`
-divides the assembly into 500-bp bins and records, for each bin, the number of uniquely mappable bp and the summed 21-mer-filtered coverage of each replicate. Output: `Binned_Signal/bins500.tsv.gz`.
+divides the assembly into 500-bp bins and records, for each bin, the number of uniquely mappable bp and the summed 21-mer-filtered coverage of each replicate. Output: `Binned_Signal/bins500.tsv.gz` (not included; columns `CENPA_rep1-3`, `ORF1_rep1-3`).
 
 ## Fig. 7A – CUT&Tag signal and peaks at the centromeres
 `Fig7A_Centromere_Tracks/centromere_tracks.R`

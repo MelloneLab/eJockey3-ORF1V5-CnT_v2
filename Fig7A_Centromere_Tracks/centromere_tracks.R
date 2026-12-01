@@ -9,8 +9,8 @@
 ## The published panel assembled from output in Adobe Illustrator
 ##
 ## Inputs
-##   -BigWigs/IND_V5_rep1.21merFiltered.bw, BigWigs/IND_CID_rep1.21merFiltered.bw
-##   -Peaks/IND_V5_rep1_SEACR.bed, Peaks/IND_CID_rep1_SEACR.bed
+##   -BigWigs/ORF1_BIGWIG_rep1.bw, BigWigs/CENPA_BIGWIG_rep1.bw   (21-mer-filtered coverage; not included)
+##   -Peaks/ORF1_PEAKS_rep1.bed, Peaks/CENPA_PEAKS_rep1.bed        (SEACR peaks; not included)
 ##   -Reference/centromere_contigs_genome.txt
 ##   -Reference/centromere_repeat_annotation.colors
 ##   -Reference/kmer_peaks.bed
@@ -40,8 +40,8 @@ kmer_peaks       <- toGRanges(file.path(ref_dir, "kmer_peaks.bed"))
 # --- Samples ---
 # Order here = order top-to-bottom in the figure
 samples <- list(
-  list(name = "ORF1-V5", bw = "IND_V5_rep1.21merFiltered.bw",  bed = "IND_V5_rep1_SEACR.bed"),
-  list(name = "CENP-A",  bw = "IND_CID_rep1.21merFiltered.bw", bed = "IND_CID_rep1_SEACR.bed")
+  list(name = "ORF1-V5", bw = "ORF1_BIGWIG_rep1.bw",  bed = "ORF1_PEAKS_rep1.bed"),
+  list(name = "CENP-A",  bw = "CENPA_BIGWIG_rep1.bw", bed = "CENPA_PEAKS_rep1.bed")
 )
 n_samples <- length(samples)
 

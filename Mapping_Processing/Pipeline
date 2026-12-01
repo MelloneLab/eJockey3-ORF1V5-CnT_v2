@@ -14,7 +14,7 @@ FASTQC AS A BATCH SCRIPT
 
 module load fastqc
 
-fastqc -o /home/FCAM/tmcdermott/CnT/FastQC -f fastq /home/FCAM/tmcdermott/CnT/BMellone_CUTTAG_Feb2026/*.fastq.gz
+fastqc -o /home/FCAM/tmcdermott/CnT/FastQC -f fastq /home/FCAM/tmcdermott/CnT/raw_fastq/*.fastq.gz
 ---
 TRIMMING
 
@@ -33,7 +33,7 @@ TRIMMING
 
 module load TrimGalore
 
-trim_galore --paired --nextera --length 35 --phred33 --retain_unpaired -o Trim /home/FCAM/tmcdermott/CnT/BMellone_CUTTAG_Feb2026/*.fastq.gz
+trim_galore --paired --nextera --length 35 --phred33 --retain_unpaired -o Trim /home/FCAM/tmcdermott/CnT/raw_fastq/*.fastq.gz
 ----
 FASTQC After Trimming
 ----
@@ -77,13 +77,13 @@ ALIGNMENT SCRIPT
 module load bowtie2
 module load samtools
 
-bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS1/eJockey3ORF1V5_INDUCED_sorted.bam​
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE1_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE1_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o SAMPLE1/SAMPLE1_sorted.bam​
 
-bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS2/eJockey3ORF1V5_UNINDUCED_sorted.bam​
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE2_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE2_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o SAMPLE2/SAMPLE2_sorted.bam​
 
-bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted.bam​
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/IGG1_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/IGG1_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o IGG1/IGG1_sorted.bam​
 
-bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bam​
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/IGG2_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/IGG2_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o IGG2/IGG2_sorted.bam​
 
 —
 
@@ -105,13 +105,13 @@ TROUBLE SHOOTING ALIGNMENT WITH VERY SENSITIVE
 module load bowtie2
 module load samtools
 
-bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS1/eJockey3ORF1V5_INDUCED_sorted_verysensi.bam​
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE1_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE1_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o SAMPLE1/SAMPLE1_sorted_verysensi.bam​
 
-bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS2/eJockey3ORF1V5_UNINDUCED_sorted_verysensi.bam​
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE2_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE2_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o SAMPLE2/SAMPLE2_sorted_verysensi.bam​
 
-bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted_verysensi.bam​
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/IGG1_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/IGG1_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o IGG1/IGG1_sorted_verysensi.bam​
 
-bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted_verysensi.bam​
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/IGG2_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/IGG2_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o IGG2/IGG2_sorted_verysensi.bam​
 
 —
 
@@ -133,13 +133,13 @@ TROUBLE SHOOTING ALIGNMENT WITH VERY SENSITIVE AND EXTRA FLAGS
 module load bowtie2
 module load samtools
 
-bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS1/eJockey3ORF1V5_INDUCED_sorted_verysensiextra.bam​
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE1_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE1_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o SAMPLE1/SAMPLE1_sorted_verysensiextra.bam​
 
-bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS2/eJockey3ORF1V5_UNINDUCED_sorted_verysensiextra.bam​
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE2_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/SAMPLE2_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o SAMPLE2/SAMPLE2_sorted_verysensiextra.bam​
 
-bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted_verysensiextra.bam​
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/IGG1_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/IGG1_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o IGG1/IGG1_sorted_verysensiextra.bam​
 
-bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted_verysensiextra.bam​
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/IGG2_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/IGG2_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o IGG2/IGG2_sorted_verysensiextra.bam​
 
 ----
 
@@ -160,10 +160,10 @@ BAM SORTED TO BED SCRIPT
 
 module load bedtools
 
-bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_INDUCED_sorted.bed
-bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_sorted_verysensiextra.bam​ > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_UNINDUCED_sorted.bed
-bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_INDUCED_IGG_sorted.bed
-bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/SAMPLE1_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_sorted_verysensiextra.bam​ > /home/FCAM/tmcdermott/CnT/BamToBed/SAMPLE2_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/IGG1_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/IGG2_sorted.bed
 ---
 RE-SORT THE FRAGMENTED BEDS
 
@@ -182,13 +182,13 @@ RE-SORT THE FRAGMENTED BEDS
 
 module load bedtools
 
-LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments_sorted.bed
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_fragments_sorted.bed
 
-LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments_sorted.bed
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_fragments_sorted.bed
 
-LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments_sorted.bed
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_fragments_sorted.bed
 
-LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments_sorted.bed
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_fragments_sorted.bed
 
 ——
 GENERATING CONTIG SIZE FILE
@@ -220,13 +220,13 @@ CONTIG SIZE FILE
 
 NEEDED TO FRAGMENT THE BED FILES
 
-awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments.bed
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_fragments.bed
 
-awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments.bed
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_fragments.bed
 
-awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments.bed
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_fragments.bed
 
-awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments.bed
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_fragments.bed
 
 
 
@@ -245,13 +245,13 @@ awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5
 
 module load bedtools
 
-bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED.bedgraph
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/SAMPLE1.bedgraph
 
-bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_UNINDUCED.bedgraph
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/SAMPLE2.bedgraph
 
-bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED_IGG.bedgraph
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/IGG1.bedgraph
 
-bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_UNINDUCED_IGG.bedgraph
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/IGG2.bedgraph
 
 ——
 SORTING BEDGRAPH
@@ -270,10 +270,10 @@ SORTING BEDGRAPH
 #SBATCH -e BEDGRAPHSORT_%j.err
 
 
-sort -k1,1 -k2,2n eJockey3ORF1V5_INDUCED.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph
-sort -k1,1 -k2,2n eJockey3ORF1V5_UNINDUCED.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_UNINDUCED.sorted.bedgraph
-sort -k1,1 -k2,2n eJockey3ORF1V5_INDUCED_IGG.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph
-sort -k1,1 -k2,2n eJockey3ORF1V5_UNINDUCED_IGG.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_UNINDUCED_IGG.sorted.bedgraph
+sort -k1,1 -k2,2n SAMPLE1.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/SAMPLE1.sorted.bedgraph
+sort -k1,1 -k2,2n SAMPLE2.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/SAMPLE2.sorted.bedgraph
+sort -k1,1 -k2,2n IGG1.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/IGG1.sorted.bedgraph
+sort -k1,1 -k2,2n IGG2.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/IGG2.sorted.bedgraph
 
 ——
 
@@ -295,16 +295,16 @@ BEDGRAPH TO BIGWIG
 module load bedtools
 module load ucsc_genome
 
-bedGraphToBigWig eJockey3ORF1V5_INDUCED.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_INDUCED.bigwig
-bedGraphToBigWig eJockey3ORF1V5_UNINDUCED.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_UNINDUCED.bigwig
-bedGraphToBigWig eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_INDUCED_IGG.bigwig
-bedGraphToBigWig eJockey3ORF1V5_UNINDUCED_IGG.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_UNINDUCED_IGG.bigwig
+bedGraphToBigWig SAMPLE1.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes SAMPLE1.bigwig
+bedGraphToBigWig SAMPLE2.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes SAMPLE2.bigwig
+bedGraphToBigWig IGG1.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes IGG1.bigwig
+bedGraphToBigWig IGG2.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes IGG2.bigwig
 
 
 NEEDED TO FIX A COUPLE SORTED GRAPHS
 
-LC_COLLATE=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED.bedgraph \
-> /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED.sorted.bedgraph
+LC_COLLATE=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/BedGraph/SAMPLE1.bedgraph \
+> /home/FCAM/tmcdermott/CnT/BedGraph/SAMPLE1.sorted.bedgraph
 
 ————
 SEACR THRESHOLD
@@ -323,11 +323,11 @@ SEACR THRESHOLD
 #SBATCH -e SEACR_THRESHOLD%j.err
 
 bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph \
+/home/FCAM/tmcdermott/CnT/BigWig/SAMPLE1.sorted.bedgraph \
 0.001 \
 norm \
 relaxed \
-/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_INDUCED_SEACR_0.001
+/home/FCAM/tmcdermott/CnT/SEACR/Threshold/SAMPLE1_SEACR_0.001
 
 
 ————
@@ -347,11 +347,11 @@ SEACR THRESHOLD UNINDUCED
 #SBATCH -e SEACR_THRESHOLD%j.err
 
 bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_UNINDUCED.sorted.bedgraph \
+/home/FCAM/tmcdermott/CnT/BigWig/SAMPLE2.sorted.bedgraph \
 0.001 \
 norm \
 relaxed \
-/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_UNINDUCED_SEACR_0.001
+/home/FCAM/tmcdermott/CnT/SEACR/Threshold/SAMPLE2_SEACR_0.001
 
 ————
 SEACR THRESHOLD STRICT
@@ -370,11 +370,11 @@ SEACR THRESHOLD STRICT
 #SBATCH -e SEACR_THRESHOLDSTRICT%j.err
 
 bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph \
+/home/FCAM/tmcdermott/CnT/BigWig/SAMPLE1.sorted.bedgraph \
 0.001 \
 norm \
 stringent \
-/home/FCAM/tmcdermott/CnT/SEACR/ThresholdStrict/eJockey3ORF1V5_INDUCED_SEACRSTRICT_0.001
+/home/FCAM/tmcdermott/CnT/SEACR/ThresholdStrict/SAMPLE1_SEACRSTRICT_0.001
 ————
 SEACR COMPARE
 CANT COMPARE NOT ENOUGH CALLS IN IT
@@ -394,15 +394,15 @@ CANT COMPARE NOT ENOUGH CALLS IN IT
 
 
 bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph \
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph \
+/home/FCAM/tmcdermott/CnT/BigWig/SAMPLE1.sorted.bedgraph \
+/home/FCAM/tmcdermott/CnT/BigWig/IGG1.sorted.bedgraph \
 norm \
 stringent \
-eJockey3ORF1V5_INDUCED_vs_IGG_SEACR
+SAMPLE1_vs_IGG1_SEACR
 
 
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph
-/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph
+/home/FCAM/tmcdermott/CnT/BigWig/SAMPLE1.sorted.bedgraph
+/home/FCAM/tmcdermott/CnT/BigWig/IGG1.sorted.bedgraph
 
 
 —
@@ -488,16 +488,16 @@ OVERLAPPING CNT WITH UNIQUE KMERS FOR NEW TRACK
 module load GenomeBrowser/20180626
 module load bedtools
 
-genome=mSurSur1_chromLengths.genome
+genome=GENOME.genome
 
-overlapSelect -overlapBases=21 mSurSur1_20260126_dip_21mer.single.meryl.merged.bed mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bed 
+overlapSelect -overlapBases=21 GENOME_21mer.single.meryl.merged.bed SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.bed 
 
-bedtools genomecov -bg -i mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bed -g ${genome} > mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bedgraph
+bedtools genomecov -bg -i SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.bed -g ${genome} > SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.bedgraph
 
 export LC_COLLATE=C
-sort -k1,1 -k2,2n mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bedgraph > mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.sort.bedgraph
+sort -k1,1 -k2,2n SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.bedgraph > SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.sort.bedgraph
 
-bedGraphToBigWig mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.sort.bedgraph ${genome} mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bigwig
+bedGraphToBigWig SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.sort.bedgraph ${genome} SAMPLE_reads.bed SAMPLE_reads_21mer.single.meryl.merged.bigwig
 
 ----
 
@@ -526,10 +526,10 @@ GENOME="/home/FCAM/tmcdermott/dmel_Heterochromatin_assembly.genome"
 KMERBED="/home/FCAM/tmcdermott/dmel_Heterochromatin_assembly_21mer.single.meryl.merged.bed"
 
 BEDS=(
-"/home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_sorted.bed"
-"/home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_sorted.bed"
-"/home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted.bed"
-"/home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/SAMPLE1/SAMPLE1_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/SAMPLE2/SAMPLE2_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/IGG1/IGG1_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/IGG2/IGG2_sorted.bed"
 )
 
 export LC_COLLATE=C
@@ -560,14 +560,14 @@ done
 MAKING THE PEAK BLOCKS
 
 #!/bin/bash
-#SBATCH --job-name=induced_peak_blocks
+#SBATCH --job-name=sample_peak_blocks
 #SBATCH --partition=general
 #SBATCH --qos=general
 #SBATCH --mem=20G
 #SBATCH --cpus-per-task=4
 #SBATCH --time=02:00:00
-#SBATCH --output=induced_peak_blocks_%j.out
-#SBATCH --error=induced_peak_blocks_%j.err
+#SBATCH --output=sample_peak_blocks_%j.out
+#SBATCH --error=sample_peak_blocks_%j.err
 
 set -euo pipefail
 
@@ -578,28 +578,28 @@ module load BEDtools/2.29.0
 
 # Step 1 — Convert bigWig to bedGraph
 bigWigToBedGraph \
-eJockey3ORF1V5_INDUCED_sorted_21merFiltered.bw \
-induced_21merFiltered.bedgraph
+SAMPLE1_sorted_21merFiltered.bw \
+sample_21merFiltered.bedgraph
 
 # Step 2 — Threshold signal (>5)
 awk 'BEGIN{OFS="\t"} $4 > 5 {print $1,$2,$3}' \
-induced_21merFiltered.bedgraph \
-> induced_gt5.bed
+sample_21merFiltered.bedgraph \
+> sample_gt5.bed
 
 # Step 3 — Sort
-bedtools sort -i induced_gt5.bed > induced_gt5.sorted.bed
+bedtools sort -i sample_gt5.bed > sample_gt5.sorted.bed
 
 # Step 4 — Merge nearby regions (within 200 bp)
-bedtools merge -d 200 -i induced_gt5.sorted.bed > induced_gt5_merged.bed
+bedtools merge -d 200 -i sample_gt5.sorted.bed > sample_gt5_merged.bed
 
 # Step 5 — Remove tiny fragments and name track
 awk 'BEGIN{OFS="\t"} ($3-$2) >= 200 {print $1,$2,$3,"kmer_peak"}' \
-induced_gt5_merged.bed \
-> induced_peak_blocks.bed
+sample_gt5_merged.bed \
+> sample_peak_blocks.bed
 
 echo "Done."
 echo "Load this into IGV:"
-echo "/home/FCAM/tmcdermott/CnT/KmerOverlap/induced_peak_blocks.bed"
+echo "/home/FCAM/tmcdermott/CnT/KmerOverlap/sample_peak_blocks.bed"
 
 —
 SEACR SUMMARY
@@ -622,8 +622,8 @@ CENTRO=/home/FCAM/tmcdermott/centromere_islands.bed
 OUTDIR=/home/FCAM/tmcdermott/CnT/Quantification/SEACR_signal
 mkdir -p "${OUTDIR}"
 
-INDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_INDUCED_SEACR_0.001.relaxed.bed
-UNINDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_UNINDUCED_SEACR_0.001.relaxed.bed
+INDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/SAMPLE1_SEACR_0.001.relaxed.bed
+UNINDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/SAMPLE2_SEACR_0.001.relaxed.bed
 
 # Expected centromere fraction based on your centromere_islands.bed definition
 CENTRO_BP=328613
@@ -697,8 +697,8 @@ CENTRO=/home/FCAM/tmcdermott/centromere_islands.bed
 OUTDIR=/home/FCAM/tmcdermott/CnT/Quantification/SEACR_peak_signal_distributions
 mkdir -p "${OUTDIR}"
 
-INDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_INDUCED_SEACR_0.001.relaxed.bed
-UNINDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_UNINDUCED_SEACR_0.001.relaxed.bed
+INDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/SAMPLE1_SEACR_0.001.relaxed.bed
+UNINDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/SAMPLE2_SEACR_0.001.relaxed.bed
 
 for ENTRY in "INDUCED:${INDUCED}" "UNINDUCED:${UNINDUCED}"; do
     CONDITION="${ENTRY%%:*}"

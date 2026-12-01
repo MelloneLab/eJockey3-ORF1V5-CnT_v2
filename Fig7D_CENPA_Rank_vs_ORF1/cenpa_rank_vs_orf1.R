@@ -1,7 +1,7 @@
 ## =================================================================================================
 ## Fig. 7D: mean ORF1-V5 density across 1,000 equal-sized groups of 500-bp bins ranked by CENP-A density
 ##
-## Input: Binned_Signal/bins500.tsv.gz
+## Input: Binned_Signal/bins500.tsv.gz (made by Binned_Signal/make_bins500.py; columns CENPA_rep1-3, ORF1_rep1-3)
 ## Density of a replicate in a bin = coverage / unique-21-mer bp in the bin / (replicate's genome-wide
 ## total coverage). Bins with < 100 unique-21-mer bp are removed.
 ## Bins are ranked by pooled CENP-A density and split into 1,000 equal-sized groups (247 bins each).
@@ -15,7 +15,7 @@ suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 BASE <- "."
 OUT  <- file.path(BASE, "Fig7D_CENPA_Rank_vs_ORF1", "output"); dir.create(OUT, showWarnings = FALSE)
 MIN_MAPP <- 100
-REPS <- list(CID = paste0("IND_CID_rep", 1:3), V5 = paste0("IND_V5_rep", 1:3))
+REPS <- list(CID = paste0("CENPA_rep", 1:3), V5 = paste0("ORF1_rep", 1:3))
 
 ## ---- normalized density per bin --------------------------------------------------------------------
 bins <- fread(file.path(BASE, "Binned_Signal/bins500.tsv.gz"))

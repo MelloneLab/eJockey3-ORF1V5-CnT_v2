@@ -11,6 +11,8 @@
 ## Enrichment = observed peak overlap/expected peak overlap (mean overlap of null distribution)
 ## p = 2 * min(n >= obs + 1, n <= obs + 1) / 1,001.
 ##
+## Inputs (not included): Peaks/CENPA_PEAKS_rep{1,2,3}.bed, Peaks/ORF1_PEAKS_rep{1,2,3}.bed (SEACR peaks)
+##                        Peaks/CENPA_REPRODUCIBLE_PEAKS.bed (from Reproducible_Peaks/reproducible_peaks.sh)
 ## Requires R packages data.table, ggplot2 (R v4.5.3, data.table v1.18.2.1, ggplot2 v4.0.2).
 ## =================================================================================================
 
@@ -28,9 +30,9 @@ mapp  <- merge(fread(file.path(BASE, "Reference/kmer_peaks.bed"), header = FALSE
                      col.names = c("chr", "start", "end")), sizes, by = "chr")
 setorder(mapp, chr, start); mapp[, w := end - start]
 read_bed <- function(f) fread(f, header = FALSE, select = 1:3, col.names = c("chr", "start", "end"))
-peaks    <- function(mark, r) read_bed(file.path(BASE, "Peaks", sprintf("IND_%s_rep%d_SEACR.bed", mark, r)))
+peaks    <- function(mark, r) read_bed(file.path(BASE, "Peaks", sprintf("%s_PEAKS_rep%d.bed", mark, r)))
 cen_target <- sizes[chr %in% CEN, .(chr, start = 0, end = len)]             # whole centromere contigs
-cid_cons   <- read_bed(file.path(BASE, "Peaks/CID_consensus_2of3.bed"))     # reproducible CENP-A peaks
+cid_cons   <- read_bed(file.path(BASE, "Peaks/CENPA_REPRODUCIBLE_PEAKS.bed"))     # reproducible CENP-A peaks
 
 ## ---- functions -------------------------------------------------------------------------------------
 ## merge overlapping intervals
@@ -80,9 +82,9 @@ run_pooled <- function(mark, target, test) {
 }
 
 ## ---- run -----------------------------------------------------------------------------------------
-RES <- list(run_pooled("CID", cen_target, "CENP-A at centromeres"),
-            run_pooled("V5",  cen_target, "ORF1-V5 at centromeres"),
-            run_pooled("V5",  cid_cons,   "ORF1-V5 at CENP-A"))
+RES <- list(run_pooled("CENPA", cen_target, "CENP-A at centromeres"),
+            run_pooled("ORF1",  cen_target, "ORF1-V5 at centromeres"),
+            run_pooled("ORF1",  cid_cons,   "ORF1-V5 at CENP-A"))
 fwrite(rbindlist(lapply(RES, function(r) data.table(test = r$test, peaks_3_replicates = r$n_peaks,
          mean_observed_bp = round(r$obs, 1), mean_expected_bp = round(r$mu, 1), oe = round(r$oe, 2), p = signif(r$p, 3)))),
        file.path(OUT, "peak_shuffling_summary.tsv"), sep = "\t")
