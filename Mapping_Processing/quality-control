@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# Quality Control
+
+# FastQC
+fastqc -o QC ${file_path}/${sample}_R1.fastq.gz ${file_path}/${sample}_R2.fastq.gz

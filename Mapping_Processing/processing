@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# Process and sort samples
+bedtools bamtobed -i ${treatment}.bam > ${treatment}.bed
+bedtools genomecov -bg -i ${treatment}.bed -g ${genome_size} > ${treatment}.bedgraph
+sort -k1,1 -k2,2n -k3,3n ${treatment}.bedgraph > ${treatment}_sort.bedgraph
+bedGraphToBigWig ${treatment}_sort.bedgraph ${genome_size} ${treatment}_sort.bigwig

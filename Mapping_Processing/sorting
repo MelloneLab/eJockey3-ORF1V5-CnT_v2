@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# Generate coverage and bigWig
+bedtools genomecov -bg \
+    -i sample.filtered.bed -g "$SIZES" \
+    | LC_ALL=C sort -k1,1 -k2,2n \
+    > sample.filtered.sorted.bedgraph
+
+bedGraphToBigWig \
+    sample.filtered.sorted.bedgraph "$SIZES" sample.filtered.bw

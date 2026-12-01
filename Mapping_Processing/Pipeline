@@ -1,0 +1,756 @@
+FASTQC AS A BATCH SCRIPT
+#!/bin/bash
+#SBATCH --job-name=FASTQC
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o FASTQC_%j.out
+#SBATCH -e FASTQC_%j.err
+
+module load fastqc
+
+fastqc -o /home/FCAM/tmcdermott/CnT/FastQC -f fastq /home/FCAM/tmcdermott/CnT/BMellone_CUTTAG_Feb2026/*.fastq.gz
+---
+TRIMMING
+
+#!/bin/bash
+#SBATCH --job-name=TRIMMING
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o TRIMMING_%j.out
+#SBATCH -e TRIMMING_%j.err
+
+module load TrimGalore
+
+trim_galore --paired --nextera --length 35 --phred33 --retain_unpaired -o Trim /home/FCAM/tmcdermott/CnT/BMellone_CUTTAG_Feb2026/*.fastq.gz
+----
+FASTQC After Trimming
+----
+INDEX BUILD SCRIPT
+
+/labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta
+
+#!/bin/bash
+#SBATCH --job-name=Index
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 15
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o INDEX_%j.out
+#SBATCH -e INDEX_%j.err
+
+module load bowtie2
+
+bowtie2-build -f /labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta dmel_jockey_heterochromatin_assembly
+
+---
+ALIGNMENT SCRIPT
+
+#!/bin/bash
+#SBATCH --job-name=Alignment
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 16
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=80G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o ALIGNED_%j.out
+#SBATCH -e ALIGNED_%j.err
+
+module load bowtie2
+module load samtools
+
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS1/eJockey3ORF1V5_INDUCED_sorted.bam​
+
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS2/eJockey3ORF1V5_UNINDUCED_sorted.bam​
+
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted.bam​
+
+bowtie2 -p 16 -t -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R2_001_val_2.fq.gz | samtools view -bS -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bam​
+
+—
+
+TROUBLE SHOOTING ALIGNMENT WITH VERY SENSITIVE
+
+#!/bin/bash
+#SBATCH --job-name=AlignmentSensi
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 16
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=80G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o ALIGNEDSENSI_%j.out
+#SBATCH -e ALIGNEDSENSI_%j.err
+
+module load bowtie2
+module load samtools
+
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS1/eJockey3ORF1V5_INDUCED_sorted_verysensi.bam​
+
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS2/eJockey3ORF1V5_UNINDUCED_sorted_verysensi.bam​
+
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted_verysensi.bam​
+
+bowtie2 -p 16 -t --very-sensitive -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted_verysensi.bam​
+
+—
+
+TROUBLE SHOOTING ALIGNMENT WITH VERY SENSITIVE AND EXTRA FLAGS
+
+#!/bin/bash
+#SBATCH --job-name=AlignmentSensiExtra
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 16
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=80G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o ALIGNEDSENSIEXTRA_%j.out
+#SBATCH -e ALIGNEDSENSIEXTRA_%j.err
+
+module load bowtie2
+module load samtools
+
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-1_GT26-01593_S335_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS1/eJockey3ORF1V5_INDUCED_sorted_verysensiextra.bam​
+
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-pos-2_GT26-01594_S336_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o POS2/eJockey3ORF1V5_UNINDUCED_sorted_verysensiextra.bam​
+
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-1_GT26-01595_S337_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted_verysensiextra.bam​
+
+bowtie2 -p 16 -t --very-sensitive -X 2000 -x dmel_jockey_heterochromatin_assembly -1 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R1_001_val_1.fq.gz  -2 /home/FCAM/tmcdermott/CnT/Trim/CNT-neg-2_GT26-01596_S338_L004_R2_001_val_2.fq.gz | samtools view -b -@ 16 -f 0x2 | samtools sort -n -m 3G -O bam -o NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted_verysensiextra.bam​
+
+----
+
+BAM SORTED TO BED SCRIPT
+
+#!/bin/bash
+#SBATCH --job-name=BamToBed
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o BED_%j.out
+#SBATCH -e BED_%j.err
+
+module load bedtools
+
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_INDUCED_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_sorted_verysensiextra.bam​ > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_UNINDUCED_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_INDUCED_IGG_sorted.bed
+bedtools bamtobed -bedpe -i /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted_verysensiextra.bam > /home/FCAM/tmcdermott/CnT/BamToBed/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bed
+---
+RE-SORT THE FRAGMENTED BEDS
+
+#!/bin/bash
+#SBATCH --job-name=SortingBed
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o BEDSORTED_%j.out
+#SBATCH -e BEDSORTED_%j.err
+
+module load bedtools
+
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments_sorted.bed
+
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments_sorted.bed
+
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments_sorted.bed
+
+LC_ALL=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments.bed > /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments_sorted.bed
+
+——
+GENERATING CONTIG SIZE FILE
+
+#!/bin/bash
+#SBATCH --job-name=ContigSize
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 15
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o CONTIGSIZE_%j.out
+#SBATCH -e CONTIGSIZE_%j.err
+
+module load samtools
+module load bedtools
+
+samtools faidx /labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta
+
+
+——
+BED TO BED GRAPH
+
+CONTIG SIZE FILE 
+/labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta.fai
+
+NEEDED TO FRAGMENT THE BED FILES
+
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments.bed
+
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments.bed
+
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments.bed
+
+awk '{print $1"\t"$2"\t"$6}' /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bed > /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments.bed
+
+
+
+#!/bin/bash
+#SBATCH --job-name=BedToGraph
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o BEDGRAPH_%j.out
+#SBATCH -e BEDGRAPH_%j.err
+
+module load bedtools
+
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED.bedgraph
+
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_UNINDUCED.bedgraph
+
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED_IGG.bedgraph
+
+bedtools genomecov -bg -i /home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_fragments.bed -g /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes > /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_UNINDUCED_IGG.bedgraph
+
+——
+SORTING BEDGRAPH
+
+#!/bin/bash
+#SBATCH --job-name=SortingGraph
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o BEDGRAPHSORT_%j.out
+#SBATCH -e BEDGRAPHSORT_%j.err
+
+
+sort -k1,1 -k2,2n eJockey3ORF1V5_INDUCED.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph
+sort -k1,1 -k2,2n eJockey3ORF1V5_UNINDUCED.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_UNINDUCED.sorted.bedgraph
+sort -k1,1 -k2,2n eJockey3ORF1V5_INDUCED_IGG.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph
+sort -k1,1 -k2,2n eJockey3ORF1V5_UNINDUCED_IGG.bedgraph > /home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_UNINDUCED_IGG.sorted.bedgraph
+
+——
+
+BEDGRAPH TO BIGWIG
+
+#!/bin/bash
+#SBATCH --job-name=BigWig
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 10
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END
+#SBATCH --mem=60G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o BIGWIG_%j.out
+#SBATCH -e BIGWIG_%j.err
+
+module load bedtools
+module load ucsc_genome
+
+bedGraphToBigWig eJockey3ORF1V5_INDUCED.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_INDUCED.bigwig
+bedGraphToBigWig eJockey3ORF1V5_UNINDUCED.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_UNINDUCED.bigwig
+bedGraphToBigWig eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_INDUCED_IGG.bigwig
+bedGraphToBigWig eJockey3ORF1V5_UNINDUCED_IGG.sorted.bedgraph /home/FCAM/tmcdermott/CnT/dmel_hetero.sizes eJockey3ORF1V5_UNINDUCED_IGG.bigwig
+
+
+NEEDED TO FIX A COUPLE SORTED GRAPHS
+
+LC_COLLATE=C sort -k1,1 -k2,2n /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED.bedgraph \
+> /home/FCAM/tmcdermott/CnT/BedGraph/eJockey3ORF1V5_INDUCED.sorted.bedgraph
+
+————
+SEACR THRESHOLD
+
+#!/bin/bash
+#SBATCH --job-name=SEACRTHRESHOLD
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o SEACR_THRESHOLD%j.out
+#SBATCH -e SEACR_THRESHOLD%j.err
+
+bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph \
+0.001 \
+norm \
+relaxed \
+/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_INDUCED_SEACR_0.001
+
+
+————
+SEACR THRESHOLD UNINDUCED
+
+#!/bin/bash
+#SBATCH --job-name=SEACRTHRESHOLD
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o SEACR_THRESHOLD%j.out
+#SBATCH -e SEACR_THRESHOLD%j.err
+
+bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_UNINDUCED.sorted.bedgraph \
+0.001 \
+norm \
+relaxed \
+/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_UNINDUCED_SEACR_0.001
+
+————
+SEACR THRESHOLD STRICT
+
+#!/bin/bash
+#SBATCH --job-name=SEACRTHRESHOLDSTRICT
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o SEACR_THRESHOLDSTRICT%j.out
+#SBATCH -e SEACR_THRESHOLDSTRICT%j.err
+
+bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph \
+0.001 \
+norm \
+stringent \
+/home/FCAM/tmcdermott/CnT/SEACR/ThresholdStrict/eJockey3ORF1V5_INDUCED_SEACRSTRICT_0.001
+————
+SEACR COMPARE
+CANT COMPARE NOT ENOUGH CALLS IN IT
+
+#!/bin/bash
+#SBATCH --job-name=SEACRCOMPARE
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o SEACR_COMPARE%j.out
+#SBATCH -e SEACR_COMPARE%j.err
+
+
+bash /home/FCAM/tmcdermott/CnT/SEACR/SEACR_1.3.sh \
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph \
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph \
+norm \
+stringent \
+eJockey3ORF1V5_INDUCED_vs_IGG_SEACR
+
+
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED.sorted.bedgraph
+/home/FCAM/tmcdermott/CnT/BigWig/eJockey3ORF1V5_INDUCED_IGG.sorted.bedgraph
+
+
+—
+GENERATING KMER DATABASE FROM GENOME
+
+#!/bin/bash
+#SBATCH --job-name=KMERDATABASE
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o KMER%j.out
+#SBATCH -e KMER%j.err
+
+module load meryl/1.3
+module load bedtools
+
+meryl k=21 count memory=45 threads=16 /labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta output /home/FCAM/tmcdermott/dmel_Heterochromatin_assembly_21mer_ALL.meryl
+
+meryl equal-to 1 dmel_Heterochromatin_assembly_21mer_ALL.meryl output dmel_Heterochromatin_assembly_21mer_SINGLE.meryl
+
+meryl-lookup -bed -sequence /labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta -mers dmel_Heterochromatin_assembly_21mer_SINGLE.meryl -output dmel_Heterochromatin_assembly_21mer_SINGLE.meryl.bed
+
+bedtools merge -i dmel_Heterochromatin_assembly_21mer_SINGLE.meryl.bed > dmel_Heterochromatin_assembly_21mer.single.meryl.merged.bed
+
+---
+
+#!/bin/bash
+#SBATCH --job-name=KMERDATABASE
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o KMER%j.out
+#SBATCH -e KMER%j.err
+
+set -euo pipefail
+
+module load meryl/1.3
+module load bedtools
+
+FASTA="/labs/Mellone/Jockey3_ONT/Pipeline_het_rich/dmel_Heterochromatin_assembly.fasta"
+OUTDIR="/home/FCAM/tmcdermott"
+
+ALLDB="${OUTDIR}/dmel_Heterochromatin_assembly_21mer_ALL.meryl"
+SINGLEDB="${OUTDIR}/dmel_Heterochromatin_assembly_21mer_SINGLE.meryl"
+BEDFILE="${OUTDIR}/dmel_Heterochromatin_assembly_21mer_SINGLE.meryl.bed"
+MERGEDBED="${OUTDIR}/dmel_Heterochromatin_assembly_21mer.single.meryl.merged.bed"
+
+meryl k=21 count memory=20 threads=4 "$FASTA" output "$ALLDB"
+
+meryl equal-to 1 "$ALLDB" output "$SINGLEDB"
+
+meryl-lookup -bed -sequence "$FASTA" -mers "$SINGLEDB" -output "$BEDFILE"
+
+sort -k1,1 -k2,2n "$BEDFILE" | bedtools merge -i - > "$MERGEDBED"
+
+
+——
+OVERLAPPING CNT WITH UNIQUE KMERS FOR NEW TRACK
+
+#!/bin/bash
+#SBATCH --job-name=CNTOVERLAPKMER
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o OVERLAP%j.out
+#SBATCH -e OVERLAP%j.err
+
+module load GenomeBrowser/20180626
+module load bedtools
+
+genome=mSurSur1_chromLengths.genome
+
+overlapSelect -overlapBases=21 mSurSur1_20260126_dip_21mer.single.meryl.merged.bed mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bed 
+
+bedtools genomecov -bg -i mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bed -g ${genome} > mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bedgraph
+
+export LC_COLLATE=C
+sort -k1,1 -k2,2n mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bedgraph > mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.sort.bedgraph
+
+bedGraphToBigWig mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.sort.bedgraph ${genome} mSurSur1_CUTnTAG-reads.bed mSurSur1_CUTnTAG-reads_21mer.single.meryl.merged.bigwig
+
+----
+
+#!/bin/bash
+#SBATCH --job-name=CNTOVERLAPKMER
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH -c 4
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mem=20G
+#SBATCH --mail-user=tyler.mcdermott@uconn.edu
+#SBATCH -o /home/FCAM/tmcdermott/CnT/KmerOverlap/OVERLAP%j.out
+#SBATCH -e /home/FCAM/tmcdermott/CnT/KmerOverlap/OVERLAP%j.err
+
+set -euo pipefail
+
+module load GenomeBrowser/20180626
+module load bedtools
+
+OUTDIR="/home/FCAM/tmcdermott/CnT/KmerOverlap"
+mkdir -p "$OUTDIR"
+
+GENOME="/home/FCAM/tmcdermott/dmel_Heterochromatin_assembly.genome"
+KMERBED="/home/FCAM/tmcdermott/dmel_Heterochromatin_assembly_21mer.single.meryl.merged.bed"
+
+BEDS=(
+"/home/FCAM/tmcdermott/CnT/Align/POS1/eJockey3ORF1V5_INDUCED_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/POS2/eJockey3ORF1V5_UNINDUCED_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/NEG1/eJockey3ORF1V5_INDUCED_IGG_sorted.bed"
+"/home/FCAM/tmcdermott/CnT/Align/NEG2/eJockey3ORF1V5_UNINDUCED_IGG_sorted.bed"
+)
+
+export LC_COLLATE=C
+
+for READSBED in "${BEDS[@]}"; do
+    BASENAME=$(basename "$READSBED" .bed)
+
+    BED3="${OUTDIR}/${BASENAME}_BED3.bed"
+    FILTEREDBED="${OUTDIR}/${BASENAME}_21merFiltered.bed"
+    BEDGRAPH="${OUTDIR}/${BASENAME}_21merFiltered.bedgraph"
+    SORTEDBEDGRAPH="${OUTDIR}/${BASENAME}_21merFiltered.sorted.bedgraph"
+    BIGWIG="${OUTDIR}/${BASENAME}_21merFiltered.bw"
+
+    echo "Processing $READSBED"
+
+    awk 'BEGIN{OFS="\t"}{print $1,$2,$3}' "$READSBED" | sort -k1,1 -k2,2n > "$BED3"
+
+    overlapSelect -overlapBases=21 "$KMERBED" "$BED3" "$FILTEREDBED"
+
+    bedtools genomecov -bg -i "$FILTEREDBED" -g "$GENOME" > "$BEDGRAPH"
+
+    sort -k1,1 -k2,2n "$BEDGRAPH" > "$SORTEDBEDGRAPH"
+
+    bedGraphToBigWig "$SORTEDBEDGRAPH" "$GENOME" "$BIGWIG"
+done
+
+---
+MAKING THE PEAK BLOCKS
+
+#!/bin/bash
+#SBATCH --job-name=induced_peak_blocks
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mem=20G
+#SBATCH --cpus-per-task=4
+#SBATCH --time=02:00:00
+#SBATCH --output=induced_peak_blocks_%j.out
+#SBATCH --error=induced_peak_blocks_%j.err
+
+set -euo pipefail
+
+cd /home/FCAM/tmcdermott/CnT/KmerOverlap
+
+module load ucsc_genome
+module load BEDtools/2.29.0
+
+# Step 1 — Convert bigWig to bedGraph
+bigWigToBedGraph \
+eJockey3ORF1V5_INDUCED_sorted_21merFiltered.bw \
+induced_21merFiltered.bedgraph
+
+# Step 2 — Threshold signal (>5)
+awk 'BEGIN{OFS="\t"} $4 > 5 {print $1,$2,$3}' \
+induced_21merFiltered.bedgraph \
+> induced_gt5.bed
+
+# Step 3 — Sort
+bedtools sort -i induced_gt5.bed > induced_gt5.sorted.bed
+
+# Step 4 — Merge nearby regions (within 200 bp)
+bedtools merge -d 200 -i induced_gt5.sorted.bed > induced_gt5_merged.bed
+
+# Step 5 — Remove tiny fragments and name track
+awk 'BEGIN{OFS="\t"} ($3-$2) >= 200 {print $1,$2,$3,"kmer_peak"}' \
+induced_gt5_merged.bed \
+> induced_peak_blocks.bed
+
+echo "Done."
+echo "Load this into IGV:"
+echo "/home/FCAM/tmcdermott/CnT/KmerOverlap/induced_peak_blocks.bed"
+
+—
+SEACR SUMMARY
+
+#!/bin/bash
+#SBATCH --job-name=seacr_signal_centro
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mem=8G
+#SBATCH --cpus-per-task=2
+#SBATCH --time=01:00:00
+#SBATCH --output=seacr_signal_centro_%j.out
+#SBATCH --error=seacr_signal_centro_%j.err
+
+set -euo pipefail
+
+module load BEDtools/2.29.0
+
+CENTRO=/home/FCAM/tmcdermott/centromere_islands.bed
+OUTDIR=/home/FCAM/tmcdermott/CnT/Quantification/SEACR_signal
+mkdir -p "${OUTDIR}"
+
+INDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_INDUCED_SEACR_0.001.relaxed.bed
+UNINDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_UNINDUCED_SEACR_0.001.relaxed.bed
+
+# Expected centromere fraction based on your centromere_islands.bed definition
+CENTRO_BP=328613
+GENOME_BP=155998251
+EXPECTED_FRAC=$(awk -v c="$CENTRO_BP" -v g="$GENOME_BP" 'BEGIN{print c/g}')
+EXPECTED_PERCENT=$(awk -v e="$EXPECTED_FRAC" 'BEGIN{print e*100}')
+
+echo -e "Condition\tTotalPeaks\tCentromericPeaks\tPercentPeaksCentromeric\tTotalBP\tCentromericBP\tPercentBPCentromeric\tFoldBPoverExpected\tTotalSignal\tCentromericSignal\tPercentSignalCentromeric\tFoldSignalOverExpected" \
+> "${OUTDIR}/SEACR_signal_centromere_summary.tsv"
+
+for ENTRY in "INDUCED:${INDUCED}" "UNINDUCED:${UNINDUCED}"; do
+    CONDITION="${ENTRY%%:*}"
+    FILE="${ENTRY#*:}"
+
+    if [[ ! -s "$FILE" ]]; then
+        echo "Missing or empty file: $FILE" >&2
+        continue
+    fi
+
+    # Intersect peaks with centromeres
+    bedtools intersect -u -a "$FILE" -b "$CENTRO" > "${OUTDIR}/${CONDITION}_centromeric_peaks.bed"
+
+    # Peak counts
+    TOTAL_PEAKS=$(wc -l < "$FILE")
+    CENTRO_PEAKS=$(wc -l < "${OUTDIR}/${CONDITION}_centromeric_peaks.bed")
+
+    # Percent peaks
+    PCT_PEAKS=$(awk -v c="$CENTRO_PEAKS" -v t="$TOTAL_PEAKS" 'BEGIN{if(t>0) print (100*c/t); else print 0}')
+
+    # Total bp and centromeric bp
+    TOTAL_BP=$(awk '{sum += ($3-$2)} END{print sum+0}' "$FILE")
+    CENTRO_BP_OBS=$(awk '{sum += ($3-$2)} END{print sum+0}' "${OUTDIR}/${CONDITION}_centromeric_peaks.bed")
+
+    PCT_BP=$(awk -v c="$CENTRO_BP_OBS" -v t="$TOTAL_BP" 'BEGIN{if(t>0) print (100*c/t); else print 0}')
+    FOLD_BP=$(awk -v p="$PCT_BP" -v e="$EXPECTED_FRAC" 'BEGIN{if(e>0) print ((p/100)/e); else print "NA"}')
+
+    # Total signal and centromeric signal
+    # Assumes SEACR score/signal is column 4
+    TOTAL_SIGNAL=$(awk '{sum += $4} END{print sum+0}' "$FILE")
+    CENTRO_SIGNAL=$(awk '{sum += $4} END{print sum+0}' "${OUTDIR}/${CONDITION}_centromeric_peaks.bed")
+
+    PCT_SIGNAL=$(awk -v c="$CENTRO_SIGNAL" -v t="$TOTAL_SIGNAL" 'BEGIN{if(t>0) print (100*c/t); else print 0}')
+    FOLD_SIGNAL=$(awk -v p="$PCT_SIGNAL" -v e="$EXPECTED_FRAC" 'BEGIN{if(e>0) print ((p/100)/e); else print "NA"}')
+
+    echo -e "${CONDITION}\t${TOTAL_PEAKS}\t${CENTRO_PEAKS}\t${PCT_PEAKS}\t${TOTAL_BP}\t${CENTRO_BP_OBS}\t${PCT_BP}\t${FOLD_BP}\t${TOTAL_SIGNAL}\t${CENTRO_SIGNAL}\t${PCT_SIGNAL}\t${FOLD_SIGNAL}" \
+    >> "${OUTDIR}/SEACR_signal_centromere_summary.tsv"
+done
+
+echo "Done."
+echo "Output: ${OUTDIR}/SEACR_signal_centromere_summary.tsv"
+
+
+——
+Search peak intensities
+
+#!/bin/bash
+#SBATCH --job-name=seacr_peak_signal_dist
+#SBATCH --partition=general
+#SBATCH --qos=general
+#SBATCH --mem=8G
+#SBATCH --cpus-per-task=2
+#SBATCH --time=01:00:00
+#SBATCH --output=seacr_peak_signal_dist_%j.out
+#SBATCH --error=seacr_peak_signal_dist_%j.err
+
+set -euo pipefail
+
+module load BEDtools/2.29.0
+
+CENTRO=/home/FCAM/tmcdermott/centromere_islands.bed
+OUTDIR=/home/FCAM/tmcdermott/CnT/Quantification/SEACR_peak_signal_distributions
+mkdir -p "${OUTDIR}"
+
+INDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_INDUCED_SEACR_0.001.relaxed.bed
+UNINDUCED=/home/FCAM/tmcdermott/CnT/SEACR/Threshold/eJockey3ORF1V5_UNINDUCED_SEACR_0.001.relaxed.bed
+
+for ENTRY in "INDUCED:${INDUCED}" "UNINDUCED:${UNINDUCED}"; do
+    CONDITION="${ENTRY%%:*}"
+    FILE="${ENTRY#*:}"
+
+    if [[ ! -s "$FILE" ]]; then
+        echo "Missing or empty file: $FILE" >&2
+        continue
+    fi
+
+    echo "Processing ${CONDITION}"
+
+    # Split peaks by overlap with centromeres
+    bedtools intersect -u -a "$FILE" -b "$CENTRO" > "${OUTDIR}/${CONDITION}_centromeric_peaks.bed"
+    bedtools intersect -v -a "$FILE" -b "$CENTRO" > "${OUTDIR}/${CONDITION}_noncentromeric_peaks.bed"
+
+    # Extract signal column (column 4)
+    awk '{print $4}' "${OUTDIR}/${CONDITION}_centromeric_peaks.bed" > "${OUTDIR}/${CONDITION}_centromeric_peak_signals.txt"
+    awk '{print $4}' "${OUTDIR}/${CONDITION}_noncentromeric_peaks.bed" > "${OUTDIR}/${CONDITION}_noncentromeric_peak_signals.txt"
+
+    # Optional: also extract log10(signal+1) versions, often nicer for Prism
+    awk '{print log($4+1)/log(10)}' "${OUTDIR}/${CONDITION}_centromeric_peaks.bed" > "${OUTDIR}/${CONDITION}_centromeric_peak_signals_log10.txt"
+    awk '{print log($4+1)/log(10)}' "${OUTDIR}/${CONDITION}_noncentromeric_peaks.bed" > "${OUTDIR}/${CONDITION}_noncentromeric_peak_signals_log10.txt"
+
+    # Quick summaries
+    echo -e "Group\tCount\tMeanSignal\tMedianApprox" > "${OUTDIR}/${CONDITION}_signal_summary.tsv"
+
+    CENTRO_N=$(wc -l < "${OUTDIR}/${CONDITION}_centromeric_peak_signals.txt")
+    NONCENTRO_N=$(wc -l < "${OUTDIR}/${CONDITION}_noncentromeric_peak_signals.txt")
+
+    CENTRO_MEAN=$(awk '{sum+=$1} END{if(NR>0) print sum/NR; else print 0}' "${OUTDIR}/${CONDITION}_centromeric_peak_signals.txt")
+    NONCENTRO_MEAN=$(awk '{sum+=$1} END{if(NR>0) print sum/NR; else print 0}' "${OUTDIR}/${CONDITION}_noncentromeric_peak_signals.txt")
+
+    CENTRO_MEDIAN=$(sort -n "${OUTDIR}/${CONDITION}_centromeric_peak_signals.txt" | awk '
+        {a[NR]=$1}
+        END{
+            if(NR==0){print 0}
+            else if(NR%2==1){print a[(NR+1)/2]}
+            else{print (a[NR/2]+a[NR/2+1])/2}
+        }')
+
+    NONCENTRO_MEDIAN=$(sort -n "${OUTDIR}/${CONDITION}_noncentromeric_peak_signals.txt" | awk '
+        {a[NR]=$1}
+        END{
+            if(NR==0){print 0}
+            else if(NR%2==1){print a[(NR+1)/2]}
+            else{print (a[NR/2]+a[NR/2+1])/2}
+        }')
+
+    echo -e "Centromeric\t${CENTRO_N}\t${CENTRO_MEAN}\t${CENTRO_MEDIAN}" >> "${OUTDIR}/${CONDITION}_signal_summary.tsv"
+    echo -e "Noncentromeric\t${NONCENTRO_N}\t${NONCENTRO_MEAN}\t${NONCENTRO_MEDIAN}" >> "${OUTDIR}/${CONDITION}_signal_summary.tsv"
+done
+
+echo "Done."
+echo "Outputs are in: ${OUTDIR}"

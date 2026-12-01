@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# 21-mer filtering
+awk 'BEGIN{OFS="\t"} {print $1,$2,$3}' "$BEDPE" \
+    | LC_ALL=C sort -k1,1 -k2,2n > sample.mate.bed
+
+overlapSelect -overlapBases=21 \
+    "$MASK" sample.mate.bed sample.filtered.bed

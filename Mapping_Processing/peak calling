@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# Call peaks: top 1% of signal regions
+bash "$SEACR" \
+    sample.filtered.sorted.bedgraph \
+    0.01 non stringent sample.SEACR

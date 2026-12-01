@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# Adapter Trimming
+
+# TrimGalore
+trim_galore --paired --quality 20 --nextera --length 35 --phred33 --retain_unpaired --fastqc \
+    -o fastq_Trim \
+    ${file_path}/${sample}_R1.fastq.gz \
+    ${file_path}/${sample}_R2.fastq.gz

@@ -1,0 +1,6 @@
+chr	start	end
+Contig79	1	70184
+3R_5	1	103828
+Contig119	1	93914
+Y_Contig26	1	139929
+tig00057289	1	24561
