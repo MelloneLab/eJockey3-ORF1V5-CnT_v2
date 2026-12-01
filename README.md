@@ -16,9 +16,9 @@ doi:10.5061/dryad.rb1bt3j/File.S9.Chang_et_al.gff.txt
 
 ```
 Reference/                        assembly contig sizes, unique-21-mer intervals, centromere contig lengths and repeat annotation
-Mapping_Processing/               qc, trimming, processing, mapping, and sorting raw reads
+Mapping_Processing/               qc, trimming, processing, mapping, sorting raw reads, peak calling
 BigWigs/                          21-mer-filtered CUT&Tag coverage tracks (see BigWigs/README.md)
-CUT&Tag_Peak_Calling/             SEACR peak calling and reproducible CENP-A peaks
+Reproducible_Peaks/.              Calls reproducible CENP-A peaks
 Peaks/                            SEACR peaks per replicate and reproducible CENP-A peaks
 Binned_Signal/                    signal summed in 500-bp bins (input for Fig. 7D and Fig. S7)
 Fig7A_Centromere_Tracks/          Fig. 7A
@@ -47,7 +47,7 @@ Contains the following scripts:
 - `trimming`: trims reads with TrimGalore
 
 ## Peak calling
-`CUT&Tag_Peak_Calling/call_peaks_SEACR.sh` converts each 21-mer-filtered bigwig to a bedGraph using `bigwig_to_bedgraph.py` and calls peaks with SEACR 1.3 in stringent mode with a threshold of 0.01 (top 1% of peaks). Also builds the reproducible CENP-A peaks: built from bp covered by CENP-A peaks in at least two replicates.
+`Reproducible_Peaks/call_peaks_SEACR.sh` converts each 21-mer-filtered bigwig to a bedGraph using `bigwig_to_bedgraph.py` and calls peaks with SEACR 1.3 in stringent mode with a threshold of 0.01 (top 1% of peaks). Also builds the reproducible CENP-A peaks: built from bp covered by CENP-A peaks in at least two replicates.
 Outputs are in `Peaks/`:
 `IND_CID_rep{1,2,3}_SEACR.bed`, `IND_V5_rep{1,2,3}_SEACR.bed` (CID = CENP-A), `CID_consensus_2of3.bed`.
 
