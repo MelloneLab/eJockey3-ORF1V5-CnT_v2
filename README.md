@@ -16,7 +16,7 @@ doi:10.5061/dryad.rb1bt3j/File.S9.Chang_et_al.gff.txt
 
 ```
 Reference/                        assembly contig sizes, unique-21-mer intervals, centromere contig lengths and repeat annotation
-Mapping_Processing/				  qc, trimming, processing, mapping, and sorting raw reads
+Mapping_Processing/               qc, trimming, processing, mapping, and sorting raw reads
 BigWigs/                          21-mer-filtered CUT&Tag coverage tracks (see BigWigs/README.md)
 CUT&Tag_Peak_Calling/             SEACR peak calling and reproducible CENP-A peaks
 Peaks/                            SEACR peaks per replicate and reproducible CENP-A peaks
