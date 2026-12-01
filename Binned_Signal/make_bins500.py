@@ -6,7 +6,7 @@ using kmer_peaks.bed. For each sample, summed coverage of its bigwig over each b
 
 usage: python3 make_bins500.py <chrom.sizes> <kmer_peaks.bed> <out.tsv.gz> NAME=file.bw [NAME=file.bw ...]
 
-command used (run from the repository root; bash or zsh):
+command used:
 
     samples=()
     for s in {CENPA,ORF1}_rep{1..3}; do
@@ -14,9 +14,6 @@ command used (run from the repository root; bash or zsh):
     done
     python3 Binned_Signal/make_bins500.py Reference/dmel_Heterochromatin_assembly.chrom.sizes \
         Reference/kmer_peaks.bed Binned_Signal/bins500.tsv.gz "${samples[@]}"
-
-i.e. CENPA_rep1=BigWigs/CENPA_BIGWIG_rep1.bw ... ORF1_rep3=BigWigs/ORF1_BIGWIG_rep3.bw. The part before
-'=' is the column name in the output; the Fig. 7D and Fig. S7 scripts expect CENPA_rep1-3 and ORF1_rep1-3.
 """
 import sys, gzip
 import numpy as np
